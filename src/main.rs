@@ -1,5 +1,7 @@
 mod bus;
 mod cpu;
+mod emulator;
+mod gui;
 mod library;
 mod rom;
 
@@ -12,9 +14,20 @@ use std::env;
 fn main() {
     let mut args = env::args().skip(1);
     let Some(argument) = args.next() else {
-        print_usage();
+        launch_gui("Room".to_string());
         return;
     };
+
+    if argument == "--help" || argument == "-h" {
+        print_usage();
+        return;
+    }
+
+    if argument == "--gui" {
+        let directory = args.next().unwrap_or_else(|| "Room".to_string());
+        launch_gui(directory);
+        return;
+    }
 
     if argument == "--library" {
         let directory = args.next().unwrap_or_else(|| "Room".to_string());
@@ -56,6 +69,13 @@ fn main() {
     }
 }
 
+fn launch_gui(directory: String) {
+    if let Err(error) = gui::run(directory) {
+        eprintln!("Erro: {error}");
+        std::process::exit(1);
+    }
+}
+
 fn print_library(directory: &str) -> Result<(), String> {
     let library = GameLibrary::scan(directory)?;
     println!("Biblioteca: {}", directory);
@@ -82,6 +102,8 @@ fn print_library(directory: &str) -> Result<(), String> {
 
 fn print_usage() {
     eprintln!("Utilização:");
+    eprintln!("  cargo run                              (abre a interface)");
+    eprintln!("  cargo run -- --gui [pasta_da_biblioteca]");
     eprintln!("  cargo run -- <caminho_da_rom>");
     eprintln!("  cargo run -- --library [pasta_da_biblioteca]");
 }
